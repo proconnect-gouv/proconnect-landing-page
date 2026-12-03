@@ -12,8 +12,7 @@ async function buildRouter() {
   const router = Express.Router();
   const oidcClient = await buildOidcClient();
 
-  router.get(
-    "/openid/authorize",
+  const authorize = (redirectUri: string) =>
     buildRedirectController(async (req) => {
       const nonce = crypto.randomBytes(16).toString("hex");
       const state = crypto.randomBytes(16).toString("hex");
@@ -24,12 +23,11 @@ async function buildRouter() {
       return oidcClient.buildAuthorizationUrl({
         nonce,
         state,
+        redirectUri,
       });
-    })
-  );
+    });
 
-  router.get(
-    "/openid/callback",
+  const handleCallback = (postAuthenticationUrl: string) =>
     buildRedirectController(async (req) => {
       const queryParams = req.query;
       const { state } = queryParams;
@@ -67,8 +65,27 @@ async function buildRouter() {
       req.session.lastName = userinfo.usual_name;
       req.session.siret = userinfo.siret;
       req.session.isIdentityProviderPCI = userinfo.idp_id === config.PCI_IDP_ID;
-      return `${config.HOST_URL}/post-authentication`;
-    })
+      return postAuthenticationUrl;
+    });
+
+  router.get(
+    "/openid/authorize",
+    authorize(`${config.HOST_URL}/openid/callback`)
+  );
+
+  router.get(
+    "/openid/callback",
+    handleCallback(`${config.HOST_URL}/post-authentication`)
+  );
+
+  router.get(
+    "/xda",
+    authorize(`${config.HOST_URL}/openid/callback/xda-requests`)
+  );
+
+  router.get(
+    "/openid/callback/xda-requests",
+    handleCallback(`${config.PC_BASE_URL}/cross-device-authentication-requests`)
   );
 
   router.get(
