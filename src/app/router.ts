@@ -1,9 +1,18 @@
 import Express, { Request } from "express";
 import { config } from "../config";
-import path from "path";
 import * as crypto from "crypto";
 import { buildRedirectController } from "./buildController";
 import { buildOidcClient } from "./oidc";
+import { renderPage } from "./renderPage";
+import { SERVICES_LIST, SHORT_LIST_SERVICES } from "../data/services";
+import { documentationParties, glossairePath } from "../data/documentation";
+import { glossaireEntrees } from "../data/glossaire";
+import {
+  bosses,
+  bossNames,
+  computeOffers,
+  isBossName,
+} from "../data/recommandation";
 
 const getCurrentUrl = (req: Request) =>
   new URL(`${req.protocol}://${req.get("host")}${req.originalUrl}`);
@@ -75,7 +84,7 @@ async function buildRouter() {
 
   router.get(
     "/openid/callback",
-    handleCallback(`${config.HOST_URL}/post-authentication`)
+    handleCallback(`${config.HOST_URL}/mon-compte`)
   );
 
   router.get(
@@ -94,24 +103,119 @@ async function buildRouter() {
       const id_token_hint = req.session.idToken;
       req.session.destroy();
       if (!id_token_hint) {
-        return `${config.HOST_URL}/post-logout`;
+        return `${config.HOST_URL}/`;
       }
 
       return oidcClient.buildEndSessionUrl(id_token_hint);
     })
   );
 
-  router.get("/api/me", (req, res) => {
-    const { firstName, lastName, email, siret, isIdentityProviderPCI } =
-      req.session;
-    res.json({ firstName, lastName, email, siret, isIdentityProviderPCI });
+  router.get("/", (_, res) => renderPage(res, "home", { title: "Accueil" }));
+
+  router.get("/services", (_, res) =>
+    renderPage(res, "services", {
+      title: "Annuaire des services",
+      services: [...SERVICES_LIST].sort((serviceA, serviceB) =>
+        serviceA.title.localeCompare(serviceB.title)
+      ),
+    })
+  );
+
+  router.get("/mon-compte", (req, res) => {
+    if (!res.locals.user) {
+      return res.redirect("/");
+    }
+    renderPage(res, "mon-compte", {
+      title: "Mon compte",
+      services: SHORT_LIST_SERVICES,
+    });
   });
 
-  router.get(/\/(.*)/, (_, res) => {
-    res.sendFile(
-      path.join(__dirname, "..", "..", "src", "client", "dist", "index.html")
+  router.get("/recommandation-test", (_, res) =>
+    renderPage(res, "recommandation-test", {
+      title: "Recommandation de site",
+      employers: bossNames.map((name) => ({
+        name,
+        label: bosses[name].label,
+      })),
+    })
+  );
+
+  router.get("/recommandation", (req, res, next) => {
+    const { employer } = req.query;
+    if (typeof employer !== "string" || !isBossName(employer)) {
+      return next();
+    }
+    res.redirect(`/recommandation/${employer}`);
+  });
+
+  router.get("/recommandation/:employer", (req, res, next) => {
+    const { employer } = req.params;
+    if (!isBossName(employer)) {
+      return next();
+    }
+    const label = bosses[employer].label.toLowerCase();
+    renderPage(res, "recommandation", {
+      title: `Annuaire des services ${label}`,
+      label,
+      offers: computeOffers(employer),
+    });
+  });
+
+  router.get("/documentation", (_, res) =>
+    renderPage(res, "documentation/accueil", { documentationParties })
+  );
+
+  router.get(glossairePath, (_, res) =>
+    renderPage(res, "documentation/glossaire", {
+      documentationParties,
+      glossaireEntrees,
+      categories: [
+        ...new Set(glossaireEntrees.map((entry) => entry.category)),
+      ].sort((a, b) => a.localeCompare(b, "fr")),
+    })
+  );
+
+  documentationParties.forEach((partie, index) => {
+    router.get(partie.path, (_, res) =>
+      renderPage(res, `documentation/partie-${index + 1}`, {
+        documentationParties,
+      })
     );
   });
+
+  const STATIC_PAGES = [
+    { path: "/accessibilite", page: "accessibilite", title: "Accessibilité" },
+    {
+      path: "/feuille-de-route",
+      page: "feuille-de-route",
+      title: "Feuille de route",
+    },
+    { path: "/plan-du-site", page: "plan-du-site", title: "Plan du site" },
+    {
+      path: "/cgu",
+      page: "cgu",
+      title: "Conditions générales d'utilisation",
+    },
+    {
+      path: "/mentions-legales",
+      page: "mentions-legales",
+      title: "Mentions légales",
+    },
+    { path: "/stats", page: "stats", title: "Statistiques" },
+    {
+      path: "/authentication-error",
+      page: "authentication-error",
+      title: "Erreur d'authentification",
+    },
+  ];
+  STATIC_PAGES.forEach(({ path, page, title }) => {
+    router.get(path, (_, res) => renderPage(res, page, { title }));
+  });
+
+  router.use((_, res) =>
+    renderPage(res, "not-found", { title: "Page non trouvée" }, 404)
+  );
 
   return router;
 }

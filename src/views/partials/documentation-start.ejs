@@ -1,0 +1,83 @@
+<%#
+  Opens the documentation layout (hero, side navigation).
+  Close it with documentation-end.
+%>
+<%_
+  const isHome = currentPath === "/documentation";
+  const currentPartie = documentationParties.find(
+    (partie) => partie.path === currentPath
+  );
+  const pageTitle = currentPartie
+    ? currentPartie.titre
+    : currentPath === "/documentation/glossaire"
+      ? "Glossaire"
+      : "";
+  const navLink = (path) =>
+    path === currentPath ? 'aria-current="page" class="active"' : "";
+_%>
+<div class="pc-doc">
+  <div class="pc-doc__hero">
+    <div class="fr-container pc-doc__hero-inner">
+      <% if (!isHome) { %>
+      <nav aria-label="Fil d’Ariane" class="pc-doc__breadcrumb">
+        <a href="/documentation">Documentation utilisateur</a
+        ><span aria-hidden="true"> / </span
+        ><span aria-current="page"><%= pageTitle %></span>
+      </nav>
+      <% } %>
+      <p class="pc-doc__eyebrow">CENTRE DE DOCUMENTATION</p>
+      <% if (isHome) { %>
+      <h1>Comprendre et utiliser ProConnect</h1>
+      <p>
+        Des explications claires et des conseils pratiques pour vous connecter,
+        gérer votre identité professionnelle et accéder aux services
+        partenaires.
+      </p>
+      <% } else { %>
+      <h1><%= pageTitle %></h1>
+      <p>
+        Un guide pratique pour avancer à votre rythme et retrouver facilement
+        les informations dont vous avez besoin.
+      </p>
+      <% } %>
+    </div>
+  </div>
+  <div class="fr-container pc-doc__grid">
+    <aside class="pc-doc__sidebar">
+      <nav
+        aria-label="Navigation dans la documentation"
+        class="pc-doc__sidebox"
+      >
+        <p class="pc-doc__sideheading">Dans ce guide</p>
+        <ul class="pc-doc__nav">
+          <li>
+            <a <%- navLink("/documentation") %> href="/documentation"
+              ><span class="pc-doc__nav-num" aria-hidden="true">⌂</span>Vue
+              d’ensemble</a
+            >
+          </li>
+          <% documentationParties.forEach((partie) => { %>
+          <li>
+            <a <%- navLink(partie.path) %> href="<%= partie.path %>"
+              ><span class="pc-doc__nav-num"><%= partie.numero %></span
+              ><span><%= partie.titre %></span></a
+            >
+          </li>
+          <% }) %>
+          <li>
+            <a
+              <%- navLink("/documentation/glossaire") %>
+              href="/documentation/glossaire"
+              ><span class="pc-doc__nav-num" aria-hidden="true">Aa</span
+              >Glossaire</a
+            >
+          </li>
+        </ul>
+        <div class="pc-doc__sidefooter">
+          <a href="/documentation/glossaire"
+            >Un mot inconnu ? Consulter le glossaire</a
+          >
+        </div>
+      </nav>
+    </aside>
+    <div class="pc-doc__content">

@@ -1,0 +1,44 @@
+<div class="fr-container">
+  <div class="fr-grid-row">
+    <h1>Tableau de bord des statistiques ProConnect</h1>
+    <iframe
+      id="stats-dashboard"
+      class="fr-col-12"
+      height="1400"
+      width="100%"
+      title="Tableau de bord des statistiques ProConnect"
+    ></iframe>
+  </div>
+</div>
+<script>
+  // Displays the Metabase dashboard with the same theme as the site.
+  (function () {
+    var DASHBOARD_URL =
+      "https://stats.proconnect.gouv.fr/public/dashboard/8051cb4a-9e0a-49c9-81ce-3e743ba16ced";
+    var iframe = document.getElementById("stats-dashboard");
+    var html = document.documentElement;
+
+    function computeSrc() {
+      var theme = html.getAttribute("data-fr-theme");
+      if (!theme) {
+        theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+      return DASHBOARD_URL + (theme === "dark" ? "#theme=night" : "");
+    }
+
+    function updateSrc() {
+      var src = computeSrc();
+      if (iframe.getAttribute("src") !== src) {
+        iframe.setAttribute("src", src);
+      }
+    }
+
+    updateSrc();
+    new MutationObserver(updateSrc).observe(html, {
+      attributes: true,
+      attributeFilter: ["data-fr-theme"],
+    });
+  })();
+</script>

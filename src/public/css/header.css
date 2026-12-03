@@ -1,0 +1,23 @@
+#fr-header-header-with-quick-access-items-nav-items .fr-header__brand {
+  filter: none;
+}
+
+#fr-header-header-with-quick-access-items-nav-items {
+  filter: none;
+}
+
+#logo {
+  display: flex;
+  align-items: center;
+}
+
+#logo h5 {
+  color: var(--text-title-blue-france);
+}
+
+/* The DSFR script copies the header tools links into the mobile menu:
+   show the right account links in each of them */
+.fr-header__tools-links .pc-account-mobile,
+.fr-header__menu-links .pc-account-desktop {
+  display: none;
+}

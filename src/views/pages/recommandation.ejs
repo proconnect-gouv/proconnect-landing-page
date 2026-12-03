@@ -1,0 +1,14 @@
+<div class="fr-container fr-pt-4w">
+  <h1 class="fr-h2 blue-france">C'est parfait pour vous !</h1>
+  <h2 class="fr-h6 blue-france">
+    Recommandation de services pour votre cas : <%= label %>
+  </h2>
+  <div class="fr-grid-row fr-grid-row--gutters fr-mb-2w">
+    <% offers.forEach((offer) => { %>
+    <%- include("../partials/card", { offre: offer, mdCol: "fr-col-md-4" }) %>
+    <% }) %>
+  </div>
+  <p class="centered-text">
+    <a class="fr-btn" href="/services">Voir tous les sites partenaires</a>
+  </p>
+</div>
