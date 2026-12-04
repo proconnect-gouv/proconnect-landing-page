@@ -12,6 +12,8 @@ function renderPage(
   locals: { title?: string; [key: string]: unknown } = {},
   status = 200
 ) {
+  // Pages show the logged-in user's details: no cache may keep them.
+  res.set("Cache-Control", "no-store");
   res.render(`pages/${page}`, locals, (error, body) => {
     if (error) {
       return res.req.next?.(error);

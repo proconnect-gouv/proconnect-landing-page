@@ -68,6 +68,11 @@ async function buildRouter() {
         claims.sub
       );
 
+      // A new session id at login prevents session fixation.
+      await new Promise<void>((resolve, reject) =>
+        req.session.regenerate((error) => (error ? reject(error) : resolve()))
+      );
+
       req.session.idToken = tokens.id_token;
       req.session.email = userinfo.email;
       req.session.firstName = userinfo.given_name;
