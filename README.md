@@ -2,7 +2,7 @@
 
 ## 1. Lancer ce site localement
 
-Vous devez avoir node v22.18 installé sur votre machine.
+Vous devez avoir node v24.11 installé sur votre machine.
 
 ### 1.1. Télécharger le repo
 
@@ -23,33 +23,33 @@ cp .env.example .env
 
 ```sh
 npm install
-npm run build
 ```
 
-### 1.4. Lancer les serveurs
-
-Dans une fenêtre :
+### 1.4. Lancer le serveur
 
 ```sh
 npm run dev
 ```
 
-Dans une autre fenêtre :
+Welcome on localhost : http://localhost:3001
 
-```sh
-npm run start:front
-```
+## 2. Organisation du code
 
-Welcome on localhost server :
-http://localhost:3001
+Le site est rendu côté serveur par Express, avec des templates [EJS](https://ejs.co/) et le [DSFR](https://www.systeme-de-design.gouv.fr/) (`@gouvfr/dsfr`).
 
-Welcome on localhost client :
-http://localhost:5173
+| Dossier         | Contenu                                                                    |
+| :-------------- | :------------------------------------------------------------------------- |
+| `src/app`       | Application Express : routes, authentification OpenID Connect              |
+| `src/data`      | Données affichées par les pages : services, glossaire, documentation, etc. |
+| `src/views`     | Templates EJS : `layout.ejs`, `partials/` et `pages/`                      |
+| `src/public`    | Fichiers statiques : images, CSS et scripts côté navigateur                |
+| `/dsfr` (servi) | Fichiers de `node_modules/@gouvfr/dsfr/dist`                               |
 
-## 2. Package Scripts
+## 3. Package Scripts
 
-| Command               | Description                  |
-| :-------------------- | :--------------------------- |
-| `npm run dev`         | Starts local dev server      |
-| `npm run start:front` | Starts local client          |
-| `npm run format`      | Run prettier on all the code |
+| Command          | Description                                        |
+| :--------------- | :------------------------------------------------- |
+| `npm run dev`    | Starts local dev server (reloads on `.ts`, `.ejs`) |
+| `npm run build`  | Compiles the server                                |
+| `npm run start`  | Starts the compiled server                         |
+| `npm run format` | Run prettier on all the code                       |

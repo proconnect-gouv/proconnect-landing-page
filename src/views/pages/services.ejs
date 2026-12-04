@@ -1,0 +1,36 @@
+<div class="fr-container">
+  <h1 class="fr-h3 fr-mt-2w">Annuaire des services</h1>
+  <h2 class="fr-h6">
+    ProConnect vous donne accès à de nombreux outils et sites Internet de
+    l'administration.
+  </h2>
+  <div class="tags-container">
+    <div class="tag-container">
+      <button class="fr-tag" aria-pressed="true" data-category="all">
+        Tous les services<span class="visually-hidden"
+          >&nbsp;(sélectionné)</span
+        >
+      </button>
+    </div>
+    <div class="tag-container">
+      <button class="fr-tag" aria-pressed="false" data-category="suiteNumerique">
+        LaSuite
+      </button>
+    </div>
+    <div class="tag-container">
+      <button class="fr-tag" aria-pressed="false" data-category="inclusion">
+        Sphère inclusion
+      </button>
+    </div>
+  </div>
+  <div class="fr-grid-row fr-grid-row--gutters fr-mb-5w">
+    <% services.forEach((service) => { %>
+    <%- include("../partials/card", {
+      offre: service,
+      mdCol: "fr-col-md-4",
+      attributes: `data-categories="${(service.categories || []).join(" ")}"`,
+    }) %>
+    <% }) %>
+  </div>
+</div>
+<script src="/js/services.js"></script>

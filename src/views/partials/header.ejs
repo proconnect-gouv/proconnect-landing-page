@@ -1,0 +1,147 @@
+<header
+  role="banner"
+  id="fr-header-header-with-quick-access-items-nav-items"
+  class="fr-header"
+>
+  <div class="fr-header__body">
+    <div class="fr-container">
+      <div class="fr-header__body-row">
+        <div class="fr-header__brand fr-enlarge-link">
+          <div class="fr-header__brand-top">
+            <div class="fr-header__logo">
+              <p class="fr-logo">République<br />Française</p>
+            </div>
+            <div class="fr-header__navbar">
+              <button
+                class="fr-btn--menu fr-btn"
+                data-fr-opened="false"
+                aria-controls="header-menu-modal-fr-header-header-with-quick-access-items-nav-items"
+                aria-haspopup="menu"
+                id="fr-header-header-with-quick-access-items-nav-items-menu-button"
+                title="Menu"
+              >
+                Menu
+              </button>
+            </div>
+          </div>
+          <div class="fr-header__service">
+            <a title="Accueil - ProConnect" href="/"
+              ><p class="fr-header__service-title"></p
+            ></a>
+            <p class="fr-header__service-tagline">
+              <span id="logo" class="fr-h5 blue-france"
+                ><img
+                  src="/assets/logo_centered.svg"
+                  width="32px"
+                  class="fr-mr-1w"
+                  alt=""
+                />ProConnect</span
+              >
+            </p>
+          </div>
+        </div>
+        <div class="fr-header__tools">
+          <div class="fr-header__tools-links">
+            <ul class="fr-btns-group">
+              <li>
+                <a
+                  href="https://proconnect.crisp.help/fr/"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="fr-btn fr-icon-information-fill"
+                  id="fr-header-header-with-quick-access-items-nav-items-quick-access-item-0"
+                  >Aide</a
+                >
+              </li>
+              <li>
+                <a
+                  class="fr-btn fr-icon-timer-line"
+                  id="fr-header-header-with-quick-access-items-nav-items-quick-access-item-1"
+                  href="/feuille-de-route"
+                  >Feuille de route</a
+                >
+              </li>
+              <li>
+                <% if (user) { %>
+                <nav
+                  role="navigation"
+                  class="fr-translate fr-nav pc-account-desktop"
+                >
+                  <div class="fr-nav__item">
+                    <button
+                      class="fr-btn--icon-left fr-icon-account-circle-line fr-btn fr-btn--tertiary"
+                      aria-controls="name-account"
+                      aria-expanded="false"
+                    >
+                      <%= user.firstName %> <%= user.lastName %>
+                    </button>
+                    <div
+                      class="fr-collapse fr-translate__menu fr-menu"
+                      id="name-account"
+                    >
+                      <ul class="fr-menu__list">
+                        <li>
+                          <a
+                            class="fr-translate__language fr-nav__link"
+                            href="/mon-compte"
+                            aria-current="<%= currentPath === '/mon-compte' %>"
+                            >Mon compte</a
+                          >
+                        </li>
+                        <li>
+                          <a
+                            class="fr-translate__language fr-nav__link"
+                            href="/openid/logout"
+                            >Se déconnecter</a
+                          >
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </nav>
+                <a
+                  href="/mon-compte"
+                  rel="noreferrer"
+                  class="fr-btn fr-icon-account-circle-line pc-account-mobile"
+                  >Mon compte (<%= user.firstName %> <%= user.lastName %>)</a
+                >
+                <a
+                  class="fr-btn fr-icon-logout-box-r-line pc-account-mobile"
+                  href="/openid/logout"
+                  >Se déconnecter</a
+                >
+                <% } else { %>
+                <a
+                  href="/openid/authorize"
+                  target="_self"
+                  rel="noreferrer"
+                  class="fr-btn fr-icon-account-circle-line"
+                  id="fr-header-header-with-quick-access-items-nav-items-quick-access-item-2"
+                  >Se connecter</a
+                >
+                <% } %>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="fr-header__menu fr-modal"
+    id="header-menu-modal-fr-header-header-with-quick-access-items-nav-items"
+  >
+    <div class="fr-container">
+      <button
+        id="fr-header-header-with-quick-access-items-nav-items-mobile-overlay-button-close"
+        class="fr-btn--close fr-btn"
+        aria-controls="header-menu-modal-fr-header-header-with-quick-access-items-nav-items"
+        title="Fermer"
+      >
+        Fermer
+      </button>
+      <%# Filled by the DSFR script with a copy of the header tools links %>
+      <div class="fr-header__menu-links"></div>
+    </div>
+  </div>
+</header>
