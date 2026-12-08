@@ -23,33 +23,34 @@ cp .env.example .env
 
 ```sh
 npm install
-npm run build
 ```
 
-### 1.4. Lancer les serveurs
-
-Dans une fenêtre :
+### 1.4. Lancer le serveur
 
 ```sh
 npm run dev
 ```
 
-Dans une autre fenêtre :
-
-```sh
-npm run start:front
-```
-
-Welcome on localhost server :
+Welcome on localhost :
 http://localhost:3001
 
-Welcome on localhost client :
-http://localhost:5173
+## 2. Architecture
 
-## 2. Package Scripts
+Les pages sont écrites en TSX et rendues directement par le serveur Express avec [`@kitajs/html`](https://html.kitajs.org/) : aucun bundle JavaScript applicatif n'est envoyé au navigateur.
 
-| Command               | Description                  |
-| :-------------------- | :--------------------------- |
-| `npm run dev`         | Starts local dev server      |
-| `npm run start:front` | Starts local client          |
-| `npm run format`      | Run prettier on all the code |
+- `src/views/` : layout, composants et pages TSX ;
+- `src/app/pagesRouter.tsx` : routes des pages ;
+- `public/` : images et feuilles de style ;
+- le [DSFR](https://www.systeme-de-design.gouv.fr/) (CSS et JS) est servi sous `/dsfr` depuis `node_modules/@gouvfr/dsfr`.
+
+`@kitajs/html` n'échappe pas le contenu par défaut. Tout contenu dynamique non fiable doit être échappé avec l'attribut `safe` ; le contenu considéré comme fiable (constantes écrites par l'équipe, données de session renvoyées par ProConnect) est porté par des variables préfixées par `safe`. Le plugin `@kitajs/ts-html-plugin` signale les oublis dans l'éditeur et via `npm run xss-scan` (lancé en CI).
+
+## 3. Package Scripts
+
+| Command            | Description                           |
+| :----------------- | :------------------------------------ |
+| `npm run dev`      | Starts local dev server (with reload) |
+| `npm run build`    | Compiles the server                   |
+| `npm run start`    | Starts the compiled server            |
+| `npm run xss-scan` | Checks the TSX views for XSS leaks    |
+| `npm run format`   | Run prettier on all the code          |

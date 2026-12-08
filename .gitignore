@@ -103,8 +103,6 @@ dist
 # TernJS port file
 .tern-port
 
-/public/dsfr/
-
 # For mac
 .DS_Store
 

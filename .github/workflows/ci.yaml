@@ -14,4 +14,5 @@ jobs:
           node-version-file: package.json
       - run: npm ci --include=dev
       - run: npx prettier -c .
+      - run: npm run xss-scan
       - run: npm run build

@@ -12,7 +12,9 @@ function buildRedirectController(
       res.redirect(redirectUrl);
     } catch (error) {
       console.error(error);
-      res.redirect(`${config.HOST_URL}/authentication-error`);
+      req.session.destroy(() => {
+        res.redirect(`${config.HOST_URL}/authentication-error`);
+      });
     }
   };
 }
