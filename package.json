@@ -27,7 +27,7 @@
     "@kitajs/html": "^4.2.13",
     "connect-redis": "^8.0.2",
     "dotenv": "^17.2.4",
-    "express": "^5.2.1",
+    "express": "^5.3.0",
     "express-session": "^1.19.0",
     "ioredis": "^5.11.1",
     "openid-client": "^6.8.2"
