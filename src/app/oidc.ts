@@ -74,7 +74,7 @@ async function buildOidcClient() {
     return client
       .buildEndSessionUrl(proConnectConfig, {
         id_token_hint,
-        post_logout_redirect_uri: `${config.HOST_URL}/post-logout`,
+        post_logout_redirect_uri: `${config.HOST_URL}/`,
       })
       .toString();
   }

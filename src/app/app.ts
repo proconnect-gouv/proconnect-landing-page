@@ -4,6 +4,7 @@ import { config } from "../config";
 
 import session from "express-session";
 import { buildRouter } from "./router";
+import { buildPagesRouter } from "./pagesRouter";
 import { createSessionStore } from "../sessionStores";
 
 declare module "express-session" {
@@ -26,8 +27,20 @@ async function buildApp() {
 
   app.enable("trust proxy");
 
+  app.use(Express.static(path.join(__dirname, "..", "..", "public")));
   app.use(
-    Express.static(path.join(__dirname, "..", "..", "src", "client", "dist"))
+    "/dsfr",
+    Express.static(
+      path.join(
+        __dirname,
+        "..",
+        "..",
+        "node_modules",
+        "@gouvfr",
+        "dsfr",
+        "dist"
+      )
+    )
   );
 
   app.use(
@@ -40,6 +53,7 @@ async function buildApp() {
   );
 
   app.use(router);
+  app.use(buildPagesRouter());
 
   return app;
 }

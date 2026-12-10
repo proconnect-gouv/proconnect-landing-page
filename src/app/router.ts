@@ -1,6 +1,5 @@
 import Express, { Request } from "express";
 import { config } from "../config";
-import path from "path";
 import * as crypto from "crypto";
 import { buildRedirectController } from "./buildController";
 import { buildOidcClient } from "./oidc";
@@ -75,7 +74,7 @@ async function buildRouter() {
 
   router.get(
     "/openid/callback",
-    handleCallback(`${config.HOST_URL}/post-authentication`)
+    handleCallback(`${config.HOST_URL}/mon-compte`)
   );
 
   router.get(
@@ -94,24 +93,12 @@ async function buildRouter() {
       const id_token_hint = req.session.idToken;
       req.session.destroy();
       if (!id_token_hint) {
-        return `${config.HOST_URL}/post-logout`;
+        return `${config.HOST_URL}/`;
       }
 
       return oidcClient.buildEndSessionUrl(id_token_hint);
     })
   );
-
-  router.get("/api/me", (req, res) => {
-    const { firstName, lastName, email, siret, isIdentityProviderPCI } =
-      req.session;
-    res.json({ firstName, lastName, email, siret, isIdentityProviderPCI });
-  });
-
-  router.get(/\/(.*)/, (_, res) => {
-    res.sendFile(
-      path.join(__dirname, "..", "..", "src", "client", "dist", "index.html")
-    );
-  });
 
   return router;
 }
