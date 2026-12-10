@@ -23,7 +23,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@gouvfr/dsfr": "~1.14.4",
+    "@gouvfr/dsfr": "~1.15.4",
     "@kitajs/html": "^4.2.13",
     "connect-redis": "^8.0.2",
     "dotenv": "^17.2.4",
