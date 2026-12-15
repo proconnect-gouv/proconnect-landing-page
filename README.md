@@ -45,7 +45,20 @@ Les pages sont écrites en TSX et rendues directement par le serveur Express ave
 
 `@kitajs/html` n'échappe pas le contenu par défaut. Tout contenu dynamique non fiable doit être échappé avec l'attribut `safe` ; le contenu considéré comme fiable (constantes écrites par l'équipe, données de session renvoyées par ProConnect) est porté par des variables préfixées par `safe`. Le plugin `@kitajs/ts-html-plugin` signale les oublis dans l'éditeur et via `npm run xss-scan` (lancé en CI).
 
-## 3. Package Scripts
+## 3. Route `/xda`
+
+La route `/xda` lance une connexion auprès de ProConnect Fédération puis redirige vers la page `/cross-device-authentication-requests` de ProConnect. Elle accepte deux query params optionnels :
+
+| Param            | Format                                                                                    | Envoyé à ProConnect Fédération comme                     |
+| :--------------- | :---------------------------------------------------------------------------------------- | :------------------------------------------------------- |
+| `email`          | Une adresse e-mail (254 caractères max., espaces en début et fin retirés)                 | `login_hint`                                             |
+| `essential_acrs` | Une liste d'ACR séparés par des espaces, parmi le `acr_values_supported` de la fédération | `claims.id_token.acr` avec `essential: true` et `values` |
+
+Exemple : `/xda?email=jean.dupont@example.gouv.fr&essential_acrs=eidas2+eidas3` (le `+` est un espace encodé)
+
+Un param invalide est ignoré et un avertissement est écrit dans les logs. Un param répété dans l'URL (`?email=a&email=b`) compte comme invalide. Pour `essential_acrs`, seules les valeurs non supportées sont retirées, ainsi que les doublons. Si aucune valeur ne reste, le claim `acr` n'est pas envoyé.
+
+## 4. Package Scripts
 
 | Command            | Description                           |
 | :----------------- | :------------------------------------ |

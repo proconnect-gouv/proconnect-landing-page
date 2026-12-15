@@ -3,6 +3,7 @@ import { config } from "../config";
 import * as crypto from "crypto";
 import { buildRedirectController } from "./buildController";
 import { buildOidcClient } from "./oidc";
+import { parseXdaQueryParams } from "./parseXdaQueryParams";
 
 const getCurrentUrl = (req: Request) =>
   new URL(`${req.protocol}://${req.get("host")}${req.originalUrl}`);
@@ -11,7 +12,10 @@ async function buildRouter() {
   const router = Express.Router();
   const oidcClient = await buildOidcClient();
 
-  const authorize = (redirectUri: string) =>
+  const authorize = (
+    redirectUri: string,
+    options: { acceptsXdaQueryParams?: boolean } = {}
+  ) =>
     buildRedirectController(async (req) => {
       const nonce = crypto.randomBytes(16).toString("hex");
       const state = crypto.randomBytes(16).toString("hex");
@@ -19,10 +23,15 @@ async function buildRouter() {
       req.session.state = state;
       req.session.nonce = nonce;
 
+      const xdaQueryParams = options.acceptsXdaQueryParams
+        ? parseXdaQueryParams(req.query, oidcClient.getSupportedAcrs())
+        : {};
+
       return oidcClient.buildAuthorizationUrl({
         nonce,
         state,
         redirectUri,
+        ...xdaQueryParams,
       });
     });
 
@@ -79,7 +88,9 @@ async function buildRouter() {
 
   router.get(
     "/xda",
-    authorize(`${config.HOST_URL}/openid/callback/xda-requests`)
+    authorize(`${config.HOST_URL}/openid/callback/xda-requests`, {
+      acceptsXdaQueryParams: true,
+    })
   );
 
   router.get(
