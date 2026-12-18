@@ -2,7 +2,7 @@
 
 ## 1. Lancer ce site localement
 
-Vous devez avoir node v22.18 installé sur votre machine.
+Vous devez avoir Node.js v26.15.1 (ou une version 26.x plus récente) installé sur votre machine, comme l'exige le champ `engines` du `package.json`.
 
 ### 1.1. Télécharger le repo
 
