@@ -23,12 +23,19 @@ async function buildOidcClient() {
     authorizationCodeGrant,
     fetchUserInfo,
     buildEndSessionUrl,
+    getSupportedAcrs,
   };
+
+  function getSupportedAcrs(): string[] {
+    return proConnectConfig.serverMetadata().acr_values_supported ?? [];
+  }
 
   function buildAuthorizationUrl(params: {
     nonce: string;
     state: string;
     redirectUri: string;
+    loginHint?: string;
+    essentialAcrs?: string[];
   }) {
     return client
       .buildAuthorizationUrl(proConnectConfig, {
@@ -37,11 +44,18 @@ async function buildOidcClient() {
         redirect_uri: params.redirectUri,
         scope: config.PC_SCOPES,
         response_type: "code",
+        ...(params.loginHint && { login_hint: params.loginHint }),
         claims: JSON.stringify({
           id_token: {
             amr: {
               essential: true,
             },
+            ...(params.essentialAcrs && {
+              acr: {
+                essential: true,
+                values: params.essentialAcrs,
+              },
+            }),
           },
         }),
       })
