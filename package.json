@@ -30,7 +30,7 @@
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "ioredis": "^5.11.1",
-    "openid-client": "^6.8.2"
+    "openid-client": "^6.9.1"
   },
   "engines": {
     "node": "^26.15.1"
